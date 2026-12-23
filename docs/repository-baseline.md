@@ -64,6 +64,7 @@ that differs from the baseline:
 | `strict` | The branch must be up to date before merging | `false` |
 | `require_pr` | Changes need a pull request. `false` where a workflow pushes to the default branch. | `true` |
 | `admin_bypass` | Admins can bypass the ruleset | `true` |
+| `awesome_list` | `CONTRIBUTING.md` must contain the shared list policy | `false` |
 
 Only list a job in `checks` if it runs on every pull request. A workflow skipped
 by a `paths` filter never reports, and the pull request waits forever. To rename
@@ -85,7 +86,8 @@ reported; add them with a pull request in that repository.
 
 ## Awesome lists
 
-**Status: proposed.** The lists don't follow this yet.
+**Status:** the policy text is in [`awesome-lists/policy.md`](https://github.com/carlosferreyra/.github/blob/main/awesome-lists/policy.md).
+The indicators and the new columns aren't built yet.
 
 `awesome-bunx`, `awesome-uvx` and `awesome-cargo-install` share one policy, one
 set of indicators and one layout. Only the package registry differs.
