@@ -11,9 +11,11 @@ import json
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 GITHUB_ACTIONS_APP = 15368
+INACTIVE_AFTER = timedelta(days=365)
 ADMIN_BYPASS = {"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}
 EXCEPTIONS = json.loads(Path(__file__).with_name("exceptions.json").read_text())
 
@@ -157,11 +159,18 @@ def missing_files(repo):
     return [f for f in wanted if f not in files]
 
 
+def inactive_since(repo):
+    # Not `pushed_at`: it also moves when a branch is created or deleted.
+    commit = gh(f"repos/{repo['full_name']}/commits?per_page=1")[0]
+    last = datetime.fromisoformat(commit["commit"]["committer"]["date"].replace("Z", "+00:00"))
+    return last.date() if datetime.now(timezone.utc) - last > INACTIVE_AFTER else None
+
+
 def inspect(repo):
     try:
-        return changes(repo), missing_files(repo), None
+        return changes(repo), missing_files(repo), inactive_since(repo), None
     except RuntimeError as error:
-        return [], [], error
+        return [], [], None, error
 
 
 def main():
@@ -179,7 +188,7 @@ def main():
 
     failed = False
     with ThreadPoolExecutor(8) as pool:
-        for repo, (todo, missing, error) in zip(selected, pool.map(inspect, selected)):
+        for repo, (todo, missing, inactive, error) in zip(selected, pool.map(inspect, selected)):
             print(f"\n{repo['name']}{' (private)' if repo['private'] else ''}")
             try:
                 if error:
@@ -194,7 +203,9 @@ def main():
                 continue
             for file in missing:
                 print(f"  missing file: {file}")
-            if not todo and not missing:
+            if inactive:
+                print(f"  inactive: last commit {inactive}, archive it")
+            if not todo and not missing and not inactive:
                 print("  matches the baseline")
     sys.exit(failed)
 
