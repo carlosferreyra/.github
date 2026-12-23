@@ -76,3 +76,103 @@ python3 baseline/apply.py --apply korvex  # apply to the named repositories
 The preview changes nothing. Applying keeps ruleset rules the baseline doesn't
 mention, but replaces the list of who can bypass it. Missing files are only
 reported; add them with a pull request in that repository.
+
+## Awesome lists
+
+**Status: proposed.** The lists don't follow this yet.
+
+`awesome-bunx`, `awesome-uvx` and `awesome-cargo-install` share one policy, one
+set of indicators and one layout. Only the package registry differs.
+
+### What gets listed
+
+Any tool is welcome, whatever its age, stars or downloads. It must:
+
+1. install from the list's registry and run as a command-line tool;
+2. pass the automated install check;
+3. have public source code, and an accurate description and link;
+4. do something useful that its description makes clear;
+5. not be malicious, deceptive or a copy of another package.
+
+Authors may submit their own tools if they say so in the pull request.
+
+An entry is removed only if it can no longer be installed, stays broken, turns
+out to be deceptive, or has a serious unfixed security problem. Low or falling
+indicators are never a reason to reject or remove a tool.
+
+### Indicators
+
+Readers judge a tool from these. The weekly sync collects them, and nobody edits
+them by hand.
+
+| Indicator | Shows | Source |
+| --- | --- | --- |
+| Latest version and release date | Whether it's maintained | Registry |
+| First release date | How long it has existed | Registry |
+| Downloads | Use within its ecosystem | Registry (pypistats.org for PyPI) |
+| Stars | Community interest | GitHub |
+| Contributors | How many people it relies on | GitHub |
+| Open pull requests | Activity, or a backlog | GitHub |
+| License | Whether you can use it | GitHub |
+
+Three labels come from the same data and are informational only:
+
+| Label | Meaning |
+| --- | --- |
+| New | First released less than 90 days ago |
+| Quiet | No release for 12 months. Often just finished software. |
+| Archived | The source repository is read-only |
+
+To keep the numbers honest:
+
+- There is no combined score or ranking.
+- Downloads are only comparable within one list. npm and PyPI report the last
+  month and crates.io the last 90 days, and automated installs inflate all three.
+- GitHub numbers describe the whole repository, so tools from a shared
+  repository are marked.
+- Missing data shows as "—", never as zero. Tools hosted outside GitHub keep
+  their registry indicators.
+
+### Layout
+
+Every list uses the same table columns:
+
+| Name | Description | Executable(s) | Latest release | Popularity | Activity | Labels |
+| --- | --- | --- | --- | --- | --- | --- |
+| tool | What it does | `tool` | 1.2.0, 2026-12-01 | Stars, downloads | Contributors, open pull requests | New |
+
+### Shared rules, separate code
+
+Each list keeps its scripts in the language of its ecosystem:
+
+| List | Script language |
+| --- | --- |
+| `awesome-uvx` | Python |
+| `awesome-bunx` | TypeScript |
+| `awesome-cargo-install` | Rust |
+
+They stay consistent by sharing data files instead of code. This repository
+holds the originals and each list keeps an identical copy:
+
+- the policy text;
+- a JSON schema for `tools.json`, including the indicators;
+- a test case: a sample `tools.json` and the table it must produce.
+
+Each list's own tests run that same case, so three implementations have to give
+the same result. `baseline/apply.py` reports any copy that has drifted. All three
+already use the same script names, such as `checks` and `latest_release`, and that
+stays.
+
+### Rollout
+
+1. Add the shared files here, then the policy text to all three `CONTRIBUTING.md`
+   files and pull request templates.
+2. Move `awesome-cargo-install` to the pull-request sync the other two use. It
+   then meets the normal baseline and stops being an exception.
+3. Port the remaining Python in `awesome-cargo-install` (`actions_summary.py` and
+   its tests) to Rust.
+4. Add the indicators and new columns to each list in its own language, starting
+   with `awesome-uvx`.
+
+`awesome-mise` lists recipes and integrations, not packages. It adopts the
+listing rules and the GitHub indicators, and keeps its own layout.
