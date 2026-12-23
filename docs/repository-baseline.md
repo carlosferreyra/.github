@@ -47,6 +47,12 @@ In repositories that release with cargo-dist, Dependabot must ignore
 cargo-dist generates `release.yml` and rejects edits to it. Update those actions
 by hand in the other workflows.
 
+## Inactive repositories
+
+A repository with no commit on its default branch for 365 days should be
+archived. The script reports these but never archives them. Archiving makes a
+repository read-only and can be undone.
+
 ## Exceptions
 
 `baseline/exceptions.json` holds each repository's required checks and anything
