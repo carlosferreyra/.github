@@ -141,16 +141,38 @@ Every list uses the same table columns:
 | --- | --- | --- | --- | --- | --- | --- |
 | tool | What it does | `tool` | 1.2.0, 2026-12-01 | Stars, downloads | Contributors, open pull requests | New |
 
+### Shared rules, separate code
+
+Each list keeps its scripts in the language of its ecosystem:
+
+| List | Script language |
+| --- | --- |
+| `awesome-uvx` | Python |
+| `awesome-bunx` | TypeScript |
+| `awesome-cargo-install` | Rust |
+
+They stay consistent by sharing data files instead of code. This repository
+holds the originals and each list keeps an identical copy:
+
+- the policy text;
+- a JSON schema for `tools.json`, including the indicators;
+- a test case: a sample `tools.json` and the table it must produce.
+
+Each list's own tests run that same case, so three implementations have to give
+the same result. `baseline/apply.py` reports any copy that has drifted. All three
+already use the same script names, such as `checks` and `latest_release`, and that
+stays.
+
 ### Rollout
 
-1. Put the shared policy text in all three `CONTRIBUTING.md` files and pull
-   request templates.
+1. Add the shared files here, then the policy text to all three `CONTRIBUTING.md`
+   files and pull request templates.
 2. Move `awesome-cargo-install` to the pull-request sync the other two use. It
    then meets the normal baseline and stops being an exception.
-3. Replace the three separate script sets (TypeScript, Python and Rust) with one
-   shared Python tool that has a small adapter per registry.
-4. Add the indicators to `tools.json` and the new columns to each `README.md`,
-   starting with `awesome-uvx`.
+3. Port the remaining Python in `awesome-cargo-install` (`actions_summary.py` and
+   its tests) to Rust.
+4. Add the indicators and new columns to each list in its own language, starting
+   with `awesome-uvx`.
 
 `awesome-mise` lists recipes and integrations, not packages. It adopts the
 listing rules and the GitHub indicators, and keeps its own layout.
