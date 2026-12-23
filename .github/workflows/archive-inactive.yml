@@ -1,0 +1,73 @@
+name: Archive inactive repositories
+
+on:
+  schedule:
+    - cron: '17 6 1 * *' # the 1st of every month
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only list the repositories
+        type: boolean
+        default: true
+
+permissions:
+  actions: write
+
+concurrency: archive-inactive
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: repo-admin
+    steps:
+      # GitHub disables schedules in public repositories after 60 days without
+      # activity. Enabling the workflow again restarts that clock.
+      - name: Keep this schedule enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/archive-inactive.yml/enable"
+
+      # This log is public, so private repository names are masked.
+      - name: Archive repositories with no commits for 365 days
+        env:
+          GH_TOKEN: ${{ secrets.REPO_ADMIN_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        shell: bash
+        run: |
+          CUTOFF=$(date -u -d '365 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          export CUTOFF
+          # shellcheck disable=SC2016 # GraphQL and jq variables, not shell ones
+          gh api graphql --paginate -f query='
+            query($endCursor: String) {
+              viewer {
+                repositories(first: 100, after: $endCursor, ownerAffiliations: OWNER, isArchived: false, isFork: false) {
+                  pageInfo { hasNextPage endCursor }
+                  nodes {
+                    nameWithOwner
+                    isPrivate
+                    defaultBranchRef { target { ... on Commit { committedDate } } }
+                  }
+                }
+              }
+            }' --jq '.data.viewer.repositories.nodes[]
+              | (.defaultBranchRef.target.committedDate // empty) as $last
+              | select($last < env.CUTOFF and .nameWithOwner != env.GITHUB_REPOSITORY)
+              | [.nameWithOwner, .isPrivate, $last[0:10]] | @tsv' > "$RUNNER_TEMP/inactive.tsv"
+
+          echo "Found $(wc -l < "$RUNNER_TEMP/inactive.tsv") inactive repositories" | tee "$GITHUB_STEP_SUMMARY"
+          while IFS=$'\t' read -r repo private last; do
+            label=$repo
+            if [ "$private" = true ]; then
+              echo "::add-mask::$repo"
+              echo "::add-mask::${repo#*/}"
+              label='a private repository'
+            fi
+            if [ "$DRY_RUN" = true ]; then
+              result='Would archive'
+            else
+              gh api --method PATCH "repos/$repo" -F archived=true --silent < /dev/null
+              result='Archived'
+            fi
+            echo "- $result $label (last commit $last)" | tee -a "$GITHUB_STEP_SUMMARY"
+          done < "$RUNNER_TEMP/inactive.tsv"
