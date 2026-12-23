@@ -70,6 +70,11 @@ Only list a job in `checks` if it runs on every pull request. A workflow skipped
 by a `paths` filter never reports, and the pull request waits forever. To rename
 or delete a required job, update the ruleset first.
 
+macOS tests run in `business-card` and `profilectl` but haven't been required
+since 2026-12-23, because GitHub's Mac runner shortages were blocking merges. A
+Mac-only bug can therefore get through auto-merge. If one shows up, check the
+macOS job on recently merged pull requests first.
+
 This file is public, so don't add private repositories to it.
 
 ## Use

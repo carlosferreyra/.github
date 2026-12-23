@@ -13,7 +13,7 @@
     "awesome_list": true
   },
   "business-card": {
-    "checks": ["rust (ubuntu-latest)", "rust (macos-latest)", "wrappers"]
+    "checks": ["rust (ubuntu-latest)", "wrappers"]
   },
   "carlosferreyra": { "require_pr": false },
   "codetwin": { "checks": ["ci"] },
@@ -23,7 +23,6 @@
       "format",
       "clippy",
       "test (ubuntu-latest)",
-      "test (macos-latest)",
       "test (windows-latest)",
       "docs",
       "msrv",
