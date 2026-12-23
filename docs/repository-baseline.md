@@ -92,8 +92,7 @@ reported; add them with a pull request in that repository.
 ## Awesome lists
 
 **Status:** the policy text is in [`awesome-lists/policy.md`](https://github.com/carlosferreyra/.github/blob/main/awesome-lists/policy.md).
-The schema and test case are beside it. Indicators are being added one list at a
-time, starting with `awesome-uvx`.
+The schema and test case are beside it. All three lists use them.
 
 `awesome-bunx`, `awesome-uvx` and `awesome-cargo-install` share one policy, one
 set of indicators and one layout. Only the package registry differs.
@@ -176,17 +175,6 @@ Each list's own tests run that same case, so three implementations have to give
 the same result. `baseline/apply.py` reports any copy that has drifted. All three
 already use the same script names, such as `checks` and `latest_release`, and that
 stays.
-
-### Rollout
-
-1. Add the shared files here, then the policy text to all three `CONTRIBUTING.md`
-   files and pull request templates.
-2. Move `awesome-cargo-install` to the pull-request sync the other two use. It
-   then meets the normal baseline and stops being an exception.
-3. Port the remaining Python in `awesome-cargo-install` (`actions_summary.py` and
-   its tests) to Rust.
-4. Add the indicators and new columns to each list in its own language, starting
-   with `awesome-uvx`.
 
 `awesome-mise` lists recipes and integrations, not packages. It adopts the
 listing rules and the GitHub indicators, and keeps its own layout.
