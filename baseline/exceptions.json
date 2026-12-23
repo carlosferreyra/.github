@@ -8,7 +8,7 @@
   "awesome-mise": { "checks": ["validate"] },
   "awesome-uvx": { "checks": ["Required catalog checks"], "strict": true },
   "business-card": {
-    "checks": ["rust (ubuntu-latest)", "rust (macos-latest)", "wrappers", "audit"]
+    "checks": ["rust (ubuntu-latest)", "rust (macos-latest)", "wrappers"]
   },
   "carlosferreyra": { "require_pr": false },
   "codetwin": { "checks": ["ci"] },

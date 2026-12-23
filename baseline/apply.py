@@ -128,12 +128,15 @@ def changes(repo):
         path = f"{base}/private-vulnerability-reporting"
         if not gh(path)["enabled"]:
             out.append(("enable private vulnerability reporting", "PUT", path, None))
+        path = f"{base}/code-scanning/default-setup"
+        if gh(path)["state"] == "configured":
+            out.append(("turn off CodeQL default setup", "PATCH", path, {"state": "not-configured"}))
 
     path = f"{base}/vulnerability-alerts"
     if gh(path, missing_ok=True) is None:
         out.append(("enable Dependabot alerts", "PUT", path, None))
     path = f"{base}/automated-security-fixes"
-    if not (gh(path, missing_ok=True) or {}).get("enabled"):
+    if spec.get("checks") and not (gh(path, missing_ok=True) or {}).get("enabled"):
         out.append(("enable Dependabot security-fix PRs", "PUT", path, None))
 
     path = f"{base}/actions/permissions/workflow"

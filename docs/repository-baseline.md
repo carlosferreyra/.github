@@ -14,12 +14,18 @@ the standard every active, non-fork repository should meet, and
 | Secret scanning and push protection | On | Public |
 | Private vulnerability reporting | On | Public |
 | Automatically delete merged branches | On | All |
-| Dependabot alerts and security-fix pull requests | On | All |
+| Dependabot alerts | On | All |
+| Dependabot security-fix pull requests | On | Repositories with required checks |
+| CodeQL default setup | Off | Public |
 | Default Actions token | Read-only, can't approve pull requests | All |
 
 Admins can bypass the ruleset so that release tools such as `cargo release` can
 push to the default branch. Private repositories get no ruleset because GitHub
 Free doesn't support them there.
+
+GitHub's own features are the only security provider on public repositories.
+Don't add separate dependency or secret scanners there. Dependabot alerts don't
+block a pull request.
 
 ## Files
 
