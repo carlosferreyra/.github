@@ -19,7 +19,7 @@ GITHUB_ACTIONS_APP = 15368
 INACTIVE_AFTER = timedelta(days=365)
 ADMIN_BYPASS = {"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}
 EXCEPTIONS = json.loads(Path(__file__).with_name("exceptions.json").read_text())
-LIST_POLICY = Path(__file__).parent.parent / "awesome-lists" / "policy.md"
+LIST_FILES = Path(__file__).parent.parent / "awesome-lists"
 
 
 def gh(path, method="GET", body=None, missing_ok=False):
@@ -150,6 +150,11 @@ def changes(repo):
     return out
 
 
+def read_file(repo, path):
+    found = gh(f"repos/{repo['full_name']}/contents/{path}", missing_ok=True)
+    return base64.b64decode(found["content"]).decode() if found else ""
+
+
 def file_problems(repo):
     tree = gh(f"repos/{repo['full_name']}/git/trees/{repo['default_branch']}?recursive=1")
     files = {f["path"] for f in tree["tree"]}
@@ -160,9 +165,11 @@ def file_problems(repo):
         wanted += [".github/dependabot.yml", ".github/workflows/dependabot-automerge.yml"]
     problems = [f"missing file: {f}" for f in wanted if f not in files]
     if EXCEPTIONS.get(repo["name"], {}).get("awesome_list"):
-        guide = gh(f"repos/{repo['full_name']}/contents/CONTRIBUTING.md")
-        if LIST_POLICY.read_text() not in base64.b64decode(guide["content"]).decode():
+        if (LIST_FILES / "policy.md").read_text() not in read_file(repo, "CONTRIBUTING.md"):
             problems.append("CONTRIBUTING.md differs from awesome-lists/policy.md")
+        for name in ("tools.schema.json", "fixture.json", "fixture.md"):
+            if (LIST_FILES / name).read_text() != read_file(repo, f"tests/shared/{name}"):
+                problems.append(f"tests/shared/{name} differs from awesome-lists/{name}")
     return problems
 
 

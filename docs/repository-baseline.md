@@ -92,7 +92,8 @@ reported; add them with a pull request in that repository.
 ## Awesome lists
 
 **Status:** the policy text is in [`awesome-lists/policy.md`](https://github.com/carlosferreyra/.github/blob/main/awesome-lists/policy.md).
-The indicators and the new columns aren't built yet.
+The schema and test case are beside it. Indicators are being added one list at a
+time, starting with `awesome-uvx`.
 
 `awesome-bunx`, `awesome-uvx` and `awesome-cargo-install` share one policy, one
 set of indicators and one layout. Only the package registry differs.
@@ -150,9 +151,9 @@ To keep the numbers honest:
 
 Every list uses the same table columns:
 
-| Name | Description | Executable(s) | Latest release | Popularity | Activity | Labels |
+| Name | Description | Executable(s) | Latest release | Popularity | Activity | License and labels |
 | --- | --- | --- | --- | --- | --- | --- |
-| tool | What it does | `tool` | 1.2.0, 2026-12-01 | Stars, downloads | Contributors, open pull requests | New |
+| tool | What it does | `tool` | 1.2.0, 2026-12-01 | Stars, downloads | Contributors, open pull requests | MIT, New |
 
 ### Shared rules, separate code
 
