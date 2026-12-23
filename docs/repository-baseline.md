@@ -49,9 +49,19 @@ by hand in the other workflows.
 
 ## Inactive repositories
 
-A repository with no commit on its default branch for 365 days should be
-archived. The script reports these but never archives them. Archiving makes a
-repository read-only and can be undone.
+On the 1st of each month, `.github/workflows/archive-inactive.yml` archives every
+non-fork repository with no commit on its default branch for 365 days. It covers
+the whole account from here, because repositories don't inherit workflows. It
+skips this repository, since archiving it would stop the schedule.
+
+Archiving makes a repository read-only and can be undone. An unarchived
+repository needs a new commit before the next run, or it's archived again.
+
+To list what would be archived, run the workflow by hand; it only previews unless
+you turn off `dry_run`. It needs a `REPO_ADMIN_TOKEN` secret in the `repo-admin`
+environment: a fine-grained token for all repositories with Administration
+(write) and Contents (read). When that token expires, the run fails and GitHub
+emails you.
 
 ## Exceptions
 
