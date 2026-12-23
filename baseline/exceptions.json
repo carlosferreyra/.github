@@ -5,7 +5,7 @@
     "admin_bypass": false,
     "awesome_list": true
   },
-  "awesome-cargo-install": { "require_pr": false, "awesome_list": true },
+  "awesome-cargo-install": { "checks": ["validate"], "awesome_list": true },
   "awesome-mise": { "checks": ["validate"] },
   "awesome-uvx": {
     "checks": ["Required catalog checks"],
