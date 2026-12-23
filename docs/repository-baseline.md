@@ -64,10 +64,16 @@ that differs from the baseline:
 | `strict` | The branch must be up to date before merging | `false` |
 | `require_pr` | Changes need a pull request. `false` where a workflow pushes to the default branch. | `true` |
 | `admin_bypass` | Admins can bypass the ruleset | `true` |
+| `awesome_list` | `CONTRIBUTING.md` must contain the shared list policy | `false` |
 
 Only list a job in `checks` if it runs on every pull request. A workflow skipped
 by a `paths` filter never reports, and the pull request waits forever. To rename
 or delete a required job, update the ruleset first.
+
+macOS tests run in `business-card` and `profilectl` but haven't been required
+since 2026-12-23, because GitHub's Mac runner shortages were blocking merges. A
+Mac-only bug can therefore get through auto-merge. If one shows up, check the
+macOS job on recently merged pull requests first.
 
 This file is public, so don't add private repositories to it.
 
@@ -85,7 +91,8 @@ reported; add them with a pull request in that repository.
 
 ## Awesome lists
 
-**Status: proposed.** The lists don't follow this yet.
+**Status:** the policy text is in [`awesome-lists/policy.md`](https://github.com/carlosferreyra/.github/blob/main/awesome-lists/policy.md).
+The indicators and the new columns aren't built yet.
 
 `awesome-bunx`, `awesome-uvx` and `awesome-cargo-install` share one policy, one
 set of indicators and one layout. Only the package registry differs.

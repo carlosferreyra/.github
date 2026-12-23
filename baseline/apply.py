@@ -7,6 +7,7 @@ Needs an authenticated `gh`. See docs/repository-baseline.md.
 """
 
 import argparse
+import base64
 import json
 import subprocess
 import sys
@@ -18,6 +19,7 @@ GITHUB_ACTIONS_APP = 15368
 INACTIVE_AFTER = timedelta(days=365)
 ADMIN_BYPASS = {"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}
 EXCEPTIONS = json.loads(Path(__file__).with_name("exceptions.json").read_text())
+LIST_POLICY = Path(__file__).parent.parent / "awesome-lists" / "policy.md"
 
 
 def gh(path, method="GET", body=None, missing_ok=False):
@@ -148,7 +150,7 @@ def changes(repo):
     return out
 
 
-def missing_files(repo):
+def file_problems(repo):
     tree = gh(f"repos/{repo['full_name']}/git/trees/{repo['default_branch']}?recursive=1")
     files = {f["path"] for f in tree["tree"]}
     wanted = ["README.md"]
@@ -156,7 +158,12 @@ def missing_files(repo):
         wanted.append("LICENSE")
     if EXCEPTIONS.get(repo["name"], {}).get("checks"):
         wanted += [".github/dependabot.yml", ".github/workflows/dependabot-automerge.yml"]
-    return [f for f in wanted if f not in files]
+    problems = [f"missing file: {f}" for f in wanted if f not in files]
+    if EXCEPTIONS.get(repo["name"], {}).get("awesome_list"):
+        guide = gh(f"repos/{repo['full_name']}/contents/CONTRIBUTING.md")
+        if LIST_POLICY.read_text() not in base64.b64decode(guide["content"]).decode():
+            problems.append("CONTRIBUTING.md differs from awesome-lists/policy.md")
+    return problems
 
 
 def inactive_since(repo):
@@ -168,7 +175,7 @@ def inactive_since(repo):
 
 def inspect(repo):
     try:
-        return changes(repo), missing_files(repo), inactive_since(repo), None
+        return changes(repo), file_problems(repo), inactive_since(repo), None
     except RuntimeError as error:
         return [], [], None, error
 
@@ -188,7 +195,7 @@ def main():
 
     failed = False
     with ThreadPoolExecutor(8) as pool:
-        for repo, (todo, missing, inactive, error) in zip(selected, pool.map(inspect, selected)):
+        for repo, (todo, problems, inactive, error) in zip(selected, pool.map(inspect, selected)):
             print(f"\n{repo['name']}{' (private)' if repo['private'] else ''}")
             try:
                 if error:
@@ -201,11 +208,11 @@ def main():
                 failed = True
                 print(f"  ERROR: {problem}")
                 continue
-            for file in missing:
-                print(f"  missing file: {file}")
+            for found in problems:
+                print(f"  {found}")
             if inactive:
                 print(f"  inactive: last commit {inactive}, archive it")
-            if not todo and not missing and not inactive:
+            if not todo and not problems and not inactive:
                 print("  matches the baseline")
     sys.exit(failed)
 

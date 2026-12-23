@@ -2,13 +2,18 @@
   "awesome-bunx": {
     "checks": ["Required catalog checks"],
     "strict": true,
-    "admin_bypass": false
+    "admin_bypass": false,
+    "awesome_list": true
   },
-  "awesome-cargo-install": { "require_pr": false },
+  "awesome-cargo-install": { "require_pr": false, "awesome_list": true },
   "awesome-mise": { "checks": ["validate"] },
-  "awesome-uvx": { "checks": ["Required catalog checks"], "strict": true },
+  "awesome-uvx": {
+    "checks": ["Required catalog checks"],
+    "strict": true,
+    "awesome_list": true
+  },
   "business-card": {
-    "checks": ["rust (ubuntu-latest)", "rust (macos-latest)", "wrappers"]
+    "checks": ["rust (ubuntu-latest)", "wrappers"]
   },
   "carlosferreyra": { "require_pr": false },
   "codetwin": { "checks": ["ci"] },
@@ -18,7 +23,6 @@
       "format",
       "clippy",
       "test (ubuntu-latest)",
-      "test (macos-latest)",
       "test (windows-latest)",
       "docs",
       "msrv",
