@@ -36,7 +36,6 @@ jobs:
         shell: bash
         run: |
           CUTOFF=$(date -u -d '365 days ago' +%Y-%m-%dT%H:%M:%SZ)
-          export CUTOFF
           # shellcheck disable=SC2016 # GraphQL and jq variables, not shell ones
           gh api graphql --paginate -f query='
             query($endCursor: String) {
@@ -52,10 +51,17 @@ jobs:
               }
             }' --jq '.data.viewer.repositories.nodes[]
               | (.defaultBranchRef.target.committedDate // empty) as $last
-              | select($last < env.CUTOFF and .nameWithOwner != env.GITHUB_REPOSITORY)
-              | [.nameWithOwner, .isPrivate, $last[0:10]] | @tsv' > "$RUNNER_TEMP/inactive.tsv"
+              | select(.nameWithOwner != env.GITHUB_REPOSITORY)
+              | [.nameWithOwner, .isPrivate, $last] | @tsv' > "$RUNNER_TEMP/repos.tsv"
+          awk -F '\t' -v cutoff="$CUTOFF" '$3 < cutoff' "$RUNNER_TEMP/repos.tsv" > "$RUNNER_TEMP/inactive.tsv"
 
-          echo "Found $(wc -l < "$RUNNER_TEMP/inactive.tsv") inactive repositories" | tee "$GITHUB_STEP_SUMMARY"
+          checked=$(wc -l < "$RUNNER_TEMP/repos.tsv")
+          inactive=$(wc -l < "$RUNNER_TEMP/inactive.tsv")
+          echo "Checked $((checked)) repositories, found $((inactive)) inactive" | tee "$GITHUB_STEP_SUMMARY"
+          if (( checked == 0 )); then
+            echo '::error::No repositories found. Give REPO_ADMIN_TOKEN access to all repositories.'
+            exit 1
+          fi
           while IFS=$'\t' read -r repo private last; do
             label=$repo
             if [ "$private" = true ]; then
@@ -69,5 +75,5 @@ jobs:
               gh api --method PATCH "repos/$repo" -F archived=true --silent < /dev/null
               result='Archived'
             fi
-            echo "- $result $label (last commit $last)" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "- $result $label (last commit ${last%%T*})" | tee -a "$GITHUB_STEP_SUMMARY"
           done < "$RUNNER_TEMP/inactive.tsv"
