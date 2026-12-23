@@ -1,0 +1,33 @@
+{
+  "awesome-bunx": {
+    "checks": ["Required catalog checks"],
+    "strict": true,
+    "admin_bypass": false
+  },
+  "awesome-cargo-install": { "require_pr": false },
+  "awesome-mise": { "checks": ["validate"] },
+  "awesome-uvx": { "checks": ["Required catalog checks"], "strict": true },
+  "business-card": {
+    "checks": ["rust (ubuntu-latest)", "rust (macos-latest)", "wrappers", "audit"]
+  },
+  "carlosferreyra": { "require_pr": false },
+  "codetwin": { "checks": ["ci"] },
+  "korvex": { "checks": ["format", "clippy", "test", "docs"] },
+  "profilectl": {
+    "checks": [
+      "format",
+      "clippy",
+      "test (ubuntu-latest)",
+      "test (macos-latest)",
+      "test (windows-latest)",
+      "docs",
+      "msrv",
+      "deny",
+      "typos"
+    ]
+  },
+  "project-ideas": { "require_pr": false },
+  "rust-template": { "checks": ["template"] },
+  "scu": { "checks": ["ci", "wasm-p3"] },
+  "wsp-server": { "checks": ["build"] }
+}

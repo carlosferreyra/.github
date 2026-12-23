@@ -15,6 +15,8 @@ use, when to override it, and what GitHub does not propagate automatically.
    contributor-facing forms.
 4. Follow [Repository operations](./repository-operations.md) for labels,
    settings, validation, local overrides, and GitHub Pages deployment.
+5. Check [Repository baseline](./repository-baseline.md) for the settings and
+   files every repository should have, and to preview or apply them.
 
 ## What this repository provides
 
